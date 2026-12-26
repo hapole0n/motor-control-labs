@@ -184,6 +184,80 @@ def position(turns: float = 10.0) -> dict:
     }
 
 
+def supply_energy(r: Result) -> tuple[float, float]:
+    """Energy taken from the supply and energy returned to it by the bridge with three transistors, J."""
+    power = r.config.vdc * r.duty * r.i / r.config.fpwm
+    return float(power[power > 0].sum()), float(-power[power < 0].sum())
+
+
+def braking(transistors: int) -> tuple[Result, dict]:
+    """No load, no controller: the duty falls from 0.70 to 0.30 after one second."""
+    r = run(Config(mode="duty", transistors=transistors), 12.0, lambda t: np.where(t < 1, 0.7, 0.3))
+    k = r.t >= 1
+    return r, {
+        "from_rad_s": float(r.w[k][0]),
+        "to_rad_s": float(r.w[-1]),
+        "below_100_rad_s_after_s": float(r.t[k][np.argmax(r.w[k] < 100)] - 1),
+        "lowest_current_a": float(r.i.min()),
+        "returned_j": supply_energy(r)[1] if transistors == 3 else 0.0,
+        "kinetic_energy_lost_j": float(0.5 * r.config.motor.j * (r.w[k][0] ** 2 - r.w[-1] ** 2)),
+    }
+
+
+def stop() -> dict:
+    """The cascade stops the motor from 100 rad/s without load."""
+    r = run(cascade(), 1.0, lambda t: np.where(t < 0.5, 100.0, 0.0))
+    late = r.t >= 0.5
+    energy = float(-(r.config.vdc * r.duty * r.i)[late & (r.duty * r.i < 0)].sum() / r.config.fpwm)
+    return {"seconds": settled(r.t, r.w, 0, 2) - 0.5, "returned_j": energy}
+
+
+GAINS = {"speed": ("kp_w", "ki_w"), "integral": ("ki_w",), "position": ("kp_p",)}
+FACTORS = {"speed": (0.05, 1.0, 5.0), "integral": (0.0, 1.0, 10.0), "position": (0.1, 1.0, 10.0)}
+"""Gains that are multiplied, and by how much, in the three experiments with a wrong gain."""
+
+
+def scaled(c: Config, names: tuple[str, ...], factor: float) -> Config:
+    """The same drive with some of its gains multiplied."""
+    return c.with_(gains={k: v * factor if k in names else v for k, v in c.gains.items()})
+
+
+def wrong_gain(what: str, factor: float) -> tuple[Result, dict]:
+    """One gain too small or too large. Speed: 15 N m at 0.4 s. Position: a move of 10 degrees."""
+    if what == "position":
+        goal = np.radians(10)
+        r = run(scaled(positioning(), GAINS[what], factor), 1.0, goal)
+        peak = float(np.degrees(r.th.max()))
+        after = settled(r.t, r.th, goal, 0.02 * goal)
+        return r, {"factor": factor, "peak_deg": peak, "in_place_after_s": after if after < 0.9 else None}
+    c = scaled(cascade(), GAINS[what], factor)
+    r = run(c, 1.0, 100.0, lambda t: np.where(t >= 0.4, 15.0, 0.0))
+    late, end = r.t >= 0.4, r.t >= 0.8
+    return r, {
+        "factor": factor,
+        "peak_speed": float(r.w.max()),
+        "lowest_speed_with_load": float(r.w[late].min()),
+        "mean_speed_at_the_end": float(r.w[end].mean()),
+        "current_ripple_a": float(r.i[end].std()),
+        "phase_margin_deg": margins(c, "speed")["phase_margin_deg"],
+    }
+
+
+def shaking_limit() -> dict:
+    """How many times larger the gain of the speed loop may be: from the gain margin and from the simulation."""
+    c = cascade(w0=100.0).with_(ref_filter=0.0)
+
+    def shakes(factor: float) -> bool:
+        r = run(scaled(c, GAINS["speed"], factor), 2.0, lambda t: np.where(t >= 0.5, 100.05, 100.0), LOAD)
+        return bool(r.i[-3000:].std() > 1)
+
+    low, high = 1.0, 5.0
+    while high - low > 0.02:
+        middle = (low + high) / 2
+        low, high = (low, middle) if shakes(middle) else (middle, high)
+    return {"formula": float(10 ** (margins(c, "speed")["gain_margin_db"] / 20)), "simulation": high}
+
+
 def solvers() -> dict:
     """Order of the three solvers on the second order equation of laboratory 3, stability of all three equations."""
     eq = {"first": (1, 2), "second": (2, 1, 4), "third": (3, 2, 1, 4)}
@@ -233,6 +307,9 @@ def everything() -> dict:
         "integers": integers(),
         "sensors": sensors(),
         "position": [position(n) for n in (0.002, 0.05, 1.0, 10.0)],
+        "braking": {"two_transistors": braking(2)[1], "three_transistors": braking(3)[1], "cascade_stop": stop()},
+        "wrong_gains": {what: [wrong_gain(what, f)[1] for f in FACTORS[what]] for what in FACTORS},
+        "shaking_limit": shaking_limit(),
         "against_reports": against_reports(),
         "solvers": solvers(),
         "capacitor": capacitor(),

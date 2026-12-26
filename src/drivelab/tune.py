@@ -47,8 +47,10 @@ def tune(c: Config) -> Gains:
 
 
 def open_loop(c: Config, loop: str, f: np.ndarray) -> np.ndarray:
-    """Frequency response of the open current or speed loop, with the delays as real delays."""
-    g, m, s = tune(c), c.motor, 2j * np.pi * np.asarray(f, float)
+    """Frequency response of the open current or speed loop, with the delays as real delays.
+
+    Uses the gains of the drive when it has them and the gains from the formulas otherwise."""
+    g, m, s = Gains(**{**tune(c).dict(), **c.gains}), c.motor, 2j * np.pi * np.asarray(f, float)
     ti, _ = delays(c)
     pi_i = (g.kp_i + g.ki_i * c.fpwm / s) * c.vdc
     current = pi_i * np.exp(-s * ti) / (m.ra + s * m.la)

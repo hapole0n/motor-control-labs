@@ -140,6 +140,103 @@
       "limit_s": 0.489122
     }
   ],
+  "braking": {
+    "two_transistors": {
+      "from_rad_s": 202.326,
+      "to_rad_s": 84.8652,
+      "below_100_rad_s_after_s": 2.4582,
+      "lowest_current_a": 0.0,
+      "returned_j": 0.0,
+      "kinetic_energy_lost_j": 373.599
+    },
+    "three_transistors": {
+      "from_rad_s": 202.603,
+      "to_rad_s": 85.5337,
+      "below_100_rad_s_after_s": 0.1921,
+      "lowest_current_a": -27.0303,
+      "returned_j": 199.515,
+      "kinetic_energy_lost_j": 373.583
+    },
+    "cascade_stop": {
+      "seconds": 0.0928,
+      "returned_j": 13.8334
+    }
+  },
+  "wrong_gains": {
+    "speed": [
+      {
+        "factor": 0.05,
+        "peak_speed": 108.559,
+        "lowest_speed_with_load": 93.8073,
+        "mean_speed_at_the_end": 99.9987,
+        "current_ripple_a": 0.0943046,
+        "phase_margin_deg": 13.3963
+      },
+      {
+        "factor": 1.0,
+        "peak_speed": 100.432,
+        "lowest_speed_with_load": 97.8721,
+        "mean_speed_at_the_end": 100.0,
+        "current_ripple_a": 0.00777514,
+        "phase_margin_deg": 34.0439
+      },
+      {
+        "factor": 5.0,
+        "peak_speed": 101.658,
+        "lowest_speed_with_load": 97.2072,
+        "mean_speed_at_the_end": 99.5029,
+        "current_ripple_a": 7.1815,
+        "phase_margin_deg": -59.2545
+      }
+    ],
+    "integral": [
+      {
+        "factor": 0.0,
+        "peak_speed": 100.425,
+        "lowest_speed_with_load": 97.8125,
+        "mean_speed_at_the_end": 98.8581,
+        "current_ripple_a": 0.00832291,
+        "phase_margin_deg": 61.344
+      },
+      {
+        "factor": 1.0,
+        "peak_speed": 100.432,
+        "lowest_speed_with_load": 97.8721,
+        "mean_speed_at_the_end": 100.0,
+        "current_ripple_a": 0.00777514,
+        "phase_margin_deg": 34.0439
+      },
+      {
+        "factor": 10.0,
+        "peak_speed": 103.661,
+        "lowest_speed_with_load": 91.7159,
+        "mean_speed_at_the_end": 97.3532,
+        "current_ripple_a": 13.3284,
+        "phase_margin_deg": -42.3347
+      }
+    ],
+    "position": [
+      {
+        "factor": 0.1,
+        "peak_deg": 9.99593,
+        "in_place_after_s": 0.5013
+      },
+      {
+        "factor": 1.0,
+        "peak_deg": 10.0,
+        "in_place_after_s": 0.0458
+      },
+      {
+        "factor": 10.0,
+        "peak_deg": 12.656,
+        "in_place_after_s": null
+      }
+    ]
+  },
+  "shaking_limit": {
+    "formula": 2.73428,
+    "simulation": 2.46875
+  },
   "against_reports": {
     "lab5": {
       "blocks": {
@@ -197,6 +294,6 @@
   },
   "speed": {
     "steps": 10000000,
-    "seconds": 0.656609
+    "seconds": 0.960882
   }
 }

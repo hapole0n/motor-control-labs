@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "drivelab"
-version = "1.0.0"
+version = "1.1.0"
 description = "DC motor, H bridge and cascade control: simulation in C, tuning by formulas, controllers in floating point and in integers"
 readme = "README.md"
 requires-python = ">=3.11"
