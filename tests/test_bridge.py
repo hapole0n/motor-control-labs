@@ -35,3 +35,19 @@ def test_dead_time_costs_voltage():
     kw = dict(motor=LOCKED, mode="duty", ron=0, vdiode=0)
     a, b = (run(Config(deadtime=d, **kw), 0.2, 0.5, substeps=1000, wave=(1990, 5)).wave[:, 1].mean() for d in (0, 2e-6))
     assert a - b == pytest.approx(230 * 2e-6 * 10_000, rel=0.02)
+
+
+@pytest.mark.parametrize("duty", [0.5, -0.5])
+def test_diode_takes_its_voltage_in_the_pause(duty):
+    c = Config(motor=LOCKED, mode="duty", transistors=2, ron=0, vdiode=0.8)
+    r = run(c, 0.2, duty, substeps=1000, wave=(1990, 1))
+    assert r.wave[5, 1] == pytest.approx(-0.8 if duty > 0 else 0.8)
+
+
+@pytest.mark.parametrize("duty", [0.5, -0.5])
+def test_upper_diode_adds_its_voltage_to_the_supply(duty):
+    """Just after the duty has changed its sign the current still runs the old way and goes back to the supply."""
+    c = Config(motor=LOCKED, mode="duty", transistors=2, ron=0, vdiode=0.8)
+    r = run(c, 0.2, lambda t: np.where(t < 0.1, duty, -duty), substeps=1000, wave=(1002, 1))
+    assert r.wave[5, 2] * duty > 0
+    assert r.wave[5, 1] == pytest.approx(-230.8 if duty > 0 else 230.8)
