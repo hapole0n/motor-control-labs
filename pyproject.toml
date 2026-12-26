@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "drivelab"
+version = "1.0.0"
+description = "DC motor, H bridge and cascade control: simulation in C, tuning by formulas, controllers in floating point and in integers"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Oleh Kropyva", email = "mail@kropyva.com" }]
+dependencies = ["numpy>=2.0"]
+
+[project.optional-dependencies]
+plots = ["matplotlib>=3.8", "pillow>=10"]
+test = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+drivelab = "drivelab.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+packages = ["drivelab"]
+
+[[tool.setuptools.ext-modules]]
+name = "drivelab._core"
+sources = ["core/drive.c", "core/pi.c", "core/module.c"]
+include-dirs = ["core"]
+depends = ["core/drive.h", "core/pi.h"]
+extra-compile-args = ["-O3", "-ffp-contract=off"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["tools/style", "notebooks"]
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
