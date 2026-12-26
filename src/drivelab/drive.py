@@ -164,6 +164,23 @@ def run(
     return Result(out, w, steps, config)
 
 
+def conducting(duty: float, phase: float, current: float, transistors: int = 3) -> tuple[set[str], str | None]:
+    """Transistors that conduct at a moment of the period (0 to 1), and the diode that carries the current.
+
+    The same rules as in core/drive.c: the pulse sits in the middle of the period, in the pause the current goes round
+    through Q2 and Q4, or with two transistors through one of them and a diode. Q1 and Q2 are the left leg, Q3 and Q4
+    the right one, the odd numbers are at the top. A pause that starts with a current against the duty is not
+    described for two transistors, the drive does not get there.
+    """
+    a, forward = min(abs(duty), 1.0), duty >= 0
+    if (1 - a) / 2 <= phase < (1 + a) / 2:
+        return ({"Q1", "Q4"} if forward else {"Q3", "Q2"}), None
+    if transistors == 3:
+        return {"Q2", "Q4"}, None
+    diode = "Q2" if forward else "Q4"
+    return ({"Q4"} if forward else {"Q2"}), (diode if abs(current) > 1e-9 else None)
+
+
 def fixed_gains(c: Config, gains) -> tuple[PiFixed, PiFixed]:
     """Current and speed controller in integers, with the scales of the core."""
     current, speed = PiFixed(antiwindup=1), PiFixed(antiwindup=1)

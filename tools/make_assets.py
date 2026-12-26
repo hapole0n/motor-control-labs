@@ -1,6 +1,6 @@
-"""Pictures of the readme. Every curve and every angle in them comes from the simulation, nothing is drawn by eye.
+"""Charts of the readme and the slow film of the two ways of switching. The other films are in films.py.
 
-python tools/make_assets.py [banner race bridge charts]"""
+python tools/make_assets.py [bridge charts]"""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools" / "style")]
-from okna import BLACK, GREEN, GRID, LIGHT, NAVY, SCOPE, SHADOW, WHITE, Box, Screen  # noqa: E402
+from okna import BLACK, GREEN, GRID, LIGHT, SCOPE, SHADOW, WHITE, Box, Screen  # noqa: E402
 from wykres import okno, plt  # noqa: E402
 
 from drivelab import LAB8, run  # noqa: E402
@@ -56,63 +56,6 @@ def ring(s, cx, cy, r, fill, edge=BLACK):
     s.d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=fill, outline=edge)
 
 
-def motor(s: Screen, cx: int, cy: int, angle: float, current: float, r: int = 34):
-    """Cross section of the motor: field poles left and right, rotor with ten slots, commutator, brushes.
-
-    The colour of the conductors shows the direction of the current. The commutator keeps it fixed in space,
-    only the iron turns."""
-    ring(s, cx, cy, r + 26, STEEL_D)
-    ring(s, cx, cy, r + 19, (52, 60, 72))
-    for side in (-1, 1):
-        x0, x1 = sorted((cx + side * (r + 3), cx + side * (r + 19)))
-        s.d.rectangle([x0, cy - 13, x1, cy + 13], fill=STEEL, outline=BLACK)
-        for y in (-19, 14):
-            s.d.rectangle([x0 + 1, cy + y, x1 - 1, cy + y + 5], fill=COPPER, outline=BLACK)
-        s.text((x0 + x1) // 2 - 4, cy - 7, "N" if side < 0 else "S", "uib", HOT if side < 0 else NAVY)
-    ring(s, cx, cy, r, STEEL)
-    level = min(abs(current) / 12, 1)
-    for k in range(10):
-        a = angle + k * 2 * np.pi / 10
-        x, y = cx + (r - 8) * np.cos(a), cy - (r - 8) * np.sin(a)
-        left = np.cos(a) < 0
-        colour = IDLE
-        if level > 0.08:
-            colour = (HOT if left else COLD) if current > 0 else (COLD if left else HOT)
-        s.d.ellipse([x - 5, y - 5, x + 5, y + 5], fill=colour, outline=BLACK)
-        if level > 0.08:
-            if colour == HOT:
-                s.d.line([(x - 2, y - 2), (x + 2, y + 2)], fill=WHITE)
-                s.d.line([(x - 2, y + 2), (x + 2, y - 2)], fill=WHITE)
-            else:
-                s.d.rectangle([x - 1, y - 1, x + 1, y + 1], fill=WHITE)
-    ring(s, cx, cy, 13, COPPER)
-    for k in range(10):
-        a = angle + (k + 0.5) * 2 * np.pi / 10
-        s.d.line([(cx + 6 * np.cos(a), cy - 6 * np.sin(a)), (cx + 13 * np.cos(a), cy - 13 * np.sin(a))], fill=BLACK)
-    ring(s, cx, cy, 5, LIGHT)
-    s.d.line([(cx, cy), (cx + 4 * np.cos(angle), cy - 4 * np.sin(angle))], fill=HOT)
-    for side in (-1, 1):
-        s.d.rectangle([cx - 3, cy + side * 17 - 3, cx + 3, cy + side * 17 + 3], fill=(60, 60, 60), outline=BLACK)
-
-
-def gauge(s: Screen, b: Box, value: float, top: float, label: str, unit: str, colour):
-    """Needle instrument with the zero in the middle."""
-    s.sunken(b)
-    cx, cy, r = b.x + b.w // 2, b.b - 18, b.h - 23
-    for k in range(-4, 5):
-        a = np.pi / 2 - k / 4 * 1.15
-        q = 5 if k % 4 == 0 else 3
-        s.d.line(
-            [(cx + r * np.cos(a), cy - r * np.sin(a)), (cx + (r - q) * np.cos(a), cy - (r - q) * np.sin(a))], fill=BLACK
-        )
-    a = np.pi / 2 - float(np.clip(value / top, -1, 1)) * 1.15
-    s.d.line([(cx, cy), (cx + (r - 6) * np.cos(a), cy - (r - 6) * np.sin(a))], fill=colour)
-    s.d.rectangle([cx - 2, cy - 1, cx + 2, cy + 2], fill=BLACK)
-    s.text(b.x + 5, b.b - 14, label, "small")
-    t = f"{value:.0f} {unit}".replace("-0 ", "0 ")
-    s.text(b.r - 5 - s.width(t, "small"), b.b - 14, t, "small")
-
-
 def trace(s: Screen, b: Box, t, y, lo, hi, t0, t1, colour, width=1):
     """Polyline of a signal between two times, one point per pixel column."""
     k = np.linspace(t0, t1, b.w)
@@ -123,94 +66,6 @@ def trace(s: Screen, b: Box, t, y, lo, hi, t0, t1, colour, width=1):
     x = b.x + np.round((k - t0) / (t1 - t0) * (b.w - 1)).astype(int)
     r = b.b - 1 - np.round((v - lo) / (hi - lo) * (b.h - 1)).astype(int)
     s.d.line(list(zip(x.tolist(), np.clip(r, b.y, b.b - 1).tolist(), strict=True)), fill=colour, width=width)
-
-
-def banner():
-    base = Screen(840, 280)
-    c = base.window(
-        10,
-        10,
-        292,
-        236,
-        "motor-control-labs",
-        "motor",
-        menu=["File", "View", "Help"],
-        status=["drivelab 1.0.0", "C, Python"],
-    )
-    base.text(c.x + 10, c.y + 4, "Motor control", "h1", NAVY)
-    base.lines(c.x + 11, c.y + 50, ["A DC motor, an H bridge and", "three controllers in cascade."], "lead", step=19)
-    m = ex.start(ex.cascade())[1]
-    facts = [
-        ("motor", f"to 100 rad/s in {m['settled_2_percent_s']:.2f} s, never above 30 A"),
-        ("chart", "gains from formulas, not from trials"),
-        ("computer", "the same controllers in integers"),
-    ]
-    for i, (icon, text) in enumerate(facts):
-        y = c.b - 20 * len(facts) - 2 + i * 20
-        base.icon(icon, c.x + 11, y, 16)
-        base.text(c.x + 34, y + 2, text, "ui")
-
-    def ref(t):
-        return np.select([t < 0.10, t < 0.80, t < 1.25], [0.0, 100.0, -100.0], 0.0)
-
-    def load(t):
-        return np.where((t >= 0.42) & (t < 0.66), 12.0, 0.0)
-
-    r = run(ex.cascade(), 1.6, ref, load)
-    q, a = r, r.th / 12
-    n, g = 120, Gif()
-    for f in range(n):
-        t = f / n * 1.6
-        k = int(t * 10_000)
-        s = base.copy()
-        c = s.window(
-            310,
-            14,
-            222,
-            232,
-            "motor.exe",
-            "motor",
-            status=["shaft slowed 12 times", "load 12 N m" if q.t[k] >= 0.42 and q.t[k] < 0.66 else "no load"],
-        )
-        cx, cy = c.x + c.w // 2, c.y + 62
-        motor(s, cx, cy, a[k], q.i[k])
-        on = 0.42 <= t < 0.66
-        for side in (-1, 1):  # brake shoes on the shaft end
-            x = cx + side * (69 if on else 84)
-            s.d.rectangle([x - 7, cy - 24, x + 7, cy + 24], fill=HOT if on else STEEL_D, outline=BLACK)
-        gauge(s, Box(c.x + 4, c.b - 62, 101, 58), q.w[k], 120, "speed", "rad/s", HOT)
-        gauge(s, Box(c.r - 105, c.b - 62, 101, 58), q.i[k], 40, "current", "A", HOT)
-        c = s.window(540, 24, 290, 220, "scope.exe", "scope", status=["speed, rad/s", "current, A", f"t = {t:.2f} s"])
-        b = Box(c.x + 2, c.y + 2, c.w - 4, c.h - 4)
-        s.sunken(b, SCOPE)
-        b = b.pad(2)
-        left = 32
-        s.rect(b, SCOPE)
-        b = Box(b.x + left, b.y, b.w - left, b.h)
-        s.scope_grid(b, 8, 8)
-        half = b.h * 5 // 8
-        up, low = Box(b.x, b.y + 6, b.w, half - 10), Box(b.x, b.y + half + 6, b.w, b.h - half - 12)
-        for y in (b.y, b.y + half):
-            s.d.line([(b.x - left, y), (b.r - 1, y)], fill=GRID)
-        s.d.line([(b.x, b.y), (b.x, b.b - 1)], fill=GRID)
-        for box, top, label, colour in ((up, 125, 100, GREEN), (low, 34, 30, AMBER)):
-            for v in (label, 0, -label):
-                y = box.b - 1 - round((v + top) / (2 * top) * (box.h - 1))
-                s.text(b.x - 4 - s.width(str(v), "small"), y - 6, str(v), "small", colour)
-                s.d.line([(b.x - 2, y), (b.x, y)], fill=colour)
-        past = slice(0, k + 1)
-        trace(s, up, q.t[past], q.w_ref[past], -125, 125, 0, 1.6, REF)
-        trace(s, up, q.t[past], q.w[past], -125, 125, 0, 1.6, GREEN, 2)
-        trace(s, low, q.t[past], q.i[past], -34, 34, 0, 1.6, AMBER, 2)
-        x = b.x + round(t / 1.6 * (b.w - 1))
-        s.d.line([(x, b.y), (x, b.b - 1)], fill=(70, 130, 140))
-        s.taskbar(
-            [("motor", "motor-control-labs"), ("motor", "motor.exe"), ("scope", "scope.exe")], "drivelab 1.0", active=1
-        )
-        g.add(s.im)
-        if f == 38:
-            s.save(OUT / "banner.png")
-    g.save(OUT / "banner.gif", 60)
 
 
 def panel(s: Screen, b: Box, top: int, step: int, colour, unit: str, t1: float) -> Box:
@@ -225,44 +80,6 @@ def panel(s: Screen, b: Box, top: int, step: int, colour, unit: str, t1: float) 
         s.d.line([(c.x - 2, y), (c.x, y)], fill=colour)
     s.text(c.r - 4 - s.width(unit, "small"), c.y, unit, "small", colour)
     return c
-
-
-def race():
-    """The start of laboratory 8, old controller and cascade side by side. White points: my Simulink scope of 2024."""
-    old = ex.read_old("lab8_two_transistors")
-    a, b = (run(c, 2.0, 100.0, ex.LOAD) for c in (ex.laboratory(2).with_(ron=0.1), ex.cascade(field_on=False, w0=1.0)))
-    t1, n, g = 1.8, 72, Gif()
-    for f in range(n + 1):
-        t = f / n * t1
-        s = Screen(840, 330)
-        for x, r, title, icon, active in (
-            (8, a, "report, December 2024", "folder", False),
-            (424, b, "cascade.exe", "motor", True),
-        ):
-            k = min(int(t * r.config.fpwm), len(r.t) - 1)
-            past = slice(0, k + 1)
-            peak = f"highest {r.w[past].max():.0f} rad/s, {np.abs(r.i[past]).max():.0f} A"
-            c = s.window(x, 8, 408, 314, title, icon, active, status=[peak, f"t = {t:.2f} s"])
-            box = Box(c.x + 2, c.y + 2, c.w - 4, c.h - 4)
-            s.sunken(box, SCOPE)
-            box = box.pad(2)
-            up = panel(s, Box(box.x, box.y, box.w, 152), 240, 60, GREEN, "rad/s", t1)
-            low = panel(s, Box(box.x, box.y + 156, box.w, box.h - 156), 90, 30, AMBER, "A", t1)
-            y = up.b - 1 - round(100 / 240 * (up.h - 1))
-            for q in range(up.x, up.r, 6):
-                s.d.line([(q, y), (q + 2, y)], fill=REF)
-            trace(s, up, r.t[past], r.w[past], 0, 240, 0, t1, GREEN, 2)
-            trace(s, low, r.t[past], np.abs(r.i[past]), 0, 90, 0, t1, AMBER, 2)
-            if not active:
-                for q in np.arange(0.03, t, 0.045):
-                    for z, name, top in ((up, "speed_rad_s", 240), (low, "current_a", 90)):
-                        v = np.interp(q, old["time_s"], old[name])
-                        px, py = z.x + round(q / t1 * (z.w - 1)), z.b - 1 - round(max(v, 0) / top * (z.h - 1))
-                        s.d.rectangle([px - 1, py - 1, px, py], fill=WHITE)
-        g.add(s.im)
-    g.frames += [g.frames[-1]] * 22
-    g.save(OUT / "race.gif", 70)
-    s.save(OUT / "race.png")
 
 
 def bridge():
@@ -376,6 +193,7 @@ def _schematic(s: Screen, cx: int, y: int, pulse: bool, i: float, three: bool, k
 def charts():
     inductance()
     bode()
+    wrong_gains()
     position()
 
 
@@ -446,6 +264,49 @@ def bode():
     )
 
 
+def wrong_gains():
+    """How to read the diagram: gain and phase of the speed loop with three gains."""
+    f = np.logspace(0.5, np.log10(1500), 1200)
+    fig, (a, b) = plt.subplots(2, 1, figsize=(9.4, 5.0), sharex=True)
+    for factor, colour, name in (
+        (0.05, "#7a3b96", "20 times too small"),
+        (1.0, "#008080", "from the formula"),
+        (5.0, "#d02020", "5 times too large"),
+    ):
+        c = ex.scaled(ex.cascade(), ex.GAINS["speed"], factor)
+        h, m = open_loop(c, "speed", f), margins(c, "speed")
+        phase = np.degrees(np.unwrap(np.angle(h)))
+        phase -= 360 * round((phase[0] + 180) / 360)
+        at, left = m["crossover_hz"], m["phase_margin_deg"]
+        a.semilogx(f, 20 * np.log10(np.abs(h)), color=colour, label=f"gains {name}")
+        a.plot(at, 0, "o", color=colour, ms=8)
+        b.plot([at, at], [-180, left - 180], color=colour, lw=4, alpha=0.6)
+        b.plot(at, left - 180, "o", color=colour, ms=8)
+        text = f"{left:.0f} degrees left" if left > 0 else f"{-left:.0f} degrees too late:\nit shakes"
+        b.annotate(
+            text,
+            (at, left - 180),
+            (-4, 14) if left > 0 else (8, -4),
+            textcoords="offset points",
+            color=colour,
+            ha="right" if left > 0 else "left",
+        )
+        b.axvline(at, color=colour, lw=0.8, ls=":")
+        a.axvline(at, color=colour, lw=0.8, ls=":")
+    b.semilogx(f, phase, color="#000000", lw=1.4)
+    a.axhline(0, color="k", lw=0.8)
+    b.axhline(-180, color="k", lw=0.8)
+    b.text(3.4, -192, "at -180 degrees the correction pushes the wrong way", va="top", fontsize=9)
+    a.set_ylim(-45, 65)
+    b.set_ylim(-300, -110)
+    a.set_title("how strongly the loop answers, dB (at 0 the answer is as large as the error)")
+    b.set_title("how late the answer comes, degrees")
+    b.set_xlabel("how fast the error swings, Hz")
+    a.legend(fontsize=9)
+    status = ["speed loop of the cascade", "the bar is the reserve at the point where the gain crosses 0 dB"]
+    okno(fig, OUT / "wrong_gains.png", "one loop, three gains", "chart", status)
+
+
 def position():
     """Ten turns and stop."""
     c, goal = ex.positioning(), 20 * np.pi
@@ -481,7 +342,7 @@ def position():
 
 def main(what):
     OUT.mkdir(parents=True, exist_ok=True)
-    for name in what or ("banner", "race", "bridge", "charts"):
+    for name in what or ("bridge", "charts"):
         globals()[name]()
 
 
