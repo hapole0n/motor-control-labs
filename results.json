@@ -1,0 +1,202 @@
+{
+  "gains": {
+    "kp_i": 0.405797,
+    "ki_i": 0.00374058,
+    "kp_w": 17.8482,
+    "ki_w": 5.57758,
+    "kp_p": 78.125
+  },
+  "margins": {
+    "current": {
+      "crossover_hz": 530.554,
+      "phase_margin_deg": 61.3501,
+      "gain_margin_db": 9.94369
+    },
+    "speed": {
+      "crossover_hz": 109.306,
+      "phase_margin_deg": 34.0439,
+      "gain_margin_db": 8.73687
+    }
+  },
+  "start": {
+    "report_two_transistors": {
+      "peak_speed": 218.792,
+      "overshoot_percent": 118.792,
+      "peak_current_a": 82.7161,
+      "lowest_current_a": 0.0,
+      "settled_2_percent_s": 1.4886
+    },
+    "report_three_transistors": {
+      "peak_speed": 218.762,
+      "overshoot_percent": 118.762,
+      "peak_current_a": 82.7161,
+      "lowest_current_a": -30.8556,
+      "settled_2_percent_s": 0.7996
+    },
+    "cascade_same_start": {
+      "peak_speed": 100.459,
+      "overshoot_percent": 0.459142,
+      "peak_current_a": 30.0167,
+      "lowest_current_a": -2.42309e-07,
+      "settled_2_percent_s": 0.5818
+    },
+    "cascade_field_first": {
+      "peak_speed": 100.121,
+      "overshoot_percent": 0.120693,
+      "peak_current_a": 29.9502,
+      "lowest_current_a": 0.0,
+      "settled_2_percent_s": 0.1267
+    }
+  },
+  "load_step": {
+    "report": {
+      "dip_rad_s": 3.0675,
+      "back_within_0.2_s": 0.2002
+    },
+    "cascade": {
+      "dip_rad_s": 1.16874,
+      "back_within_0.2_s": 0.0092
+    }
+  },
+  "small_steps": {
+    "current": {
+      "measured": 3.65472,
+      "theory": 4.32139
+    },
+    "speed": {
+      "measured": 49.8177,
+      "theory": 43.4
+    },
+    "speed_filtered": {
+      "measured": 6.64818,
+      "theory": 8.1
+    }
+  },
+  "integers": {
+    "largest_speed_difference": 0.0100417,
+    "largest_current_difference": 0.306706
+  },
+  "sensors": [
+    {
+      "encoder_lines": 0,
+      "filter_ms": 0.0,
+      "speed_ripple": 5.98284e-05,
+      "current_ripple": 0.00797978,
+      "dip_rad_s": 1.16874,
+      "phase_margin_deg": 34.0439
+    },
+    {
+      "encoder_lines": 5000,
+      "filter_ms": 0.0,
+      "speed_ripple": 0.0317693,
+      "current_ripple": 1.34639,
+      "dip_rad_s": 1.36063,
+      "phase_margin_deg": 46.1746
+    },
+    {
+      "encoder_lines": 1000,
+      "filter_ms": 0.0,
+      "speed_ripple": 0.372577,
+      "current_ripple": 3.49707,
+      "dip_rad_s": 1.30123,
+      "phase_margin_deg": 46.1746
+    },
+    {
+      "encoder_lines": 1000,
+      "filter_ms": 2.0,
+      "speed_ripple": 0.0222444,
+      "current_ripple": 0.694859,
+      "dip_rad_s": 2.80639,
+      "phase_margin_deg": 39.6349
+    }
+  ],
+  "position": [
+    {
+      "turns": 0.002,
+      "seconds": 0.0321,
+      "overshoot_mrad": 0.000461293,
+      "peak_speed": 1.77088,
+      "limit_s": 0.00691723
+    },
+    {
+      "turns": 0.05,
+      "seconds": 0.0747,
+      "overshoot_mrad": 0.000486826,
+      "peak_speed": 15.7147,
+      "limit_s": 0.0345861
+    },
+    {
+      "turns": 1.0,
+      "seconds": 0.2078,
+      "overshoot_mrad": 0.000487425,
+      "peak_speed": 74.177,
+      "limit_s": 0.154674
+    },
+    {
+      "turns": 10.0,
+      "seconds": 0.5503,
+      "overshoot_mrad": 0.00051171,
+      "peak_speed": 229.194,
+      "limit_s": 0.489122
+    }
+  ],
+  "against_reports": {
+    "lab5": {
+      "blocks": {
+        "peak_speed_report": 411.74,
+        "rms_speed_la_0.028": 0.561942,
+        "rms_speed_la_0.0028": 1.62631
+      },
+      "transfer_functions": {
+        "peak_speed_report": 406.58,
+        "rms_speed_la_0.028": 1.28471,
+        "rms_speed_la_0.0028": 0.812058
+      },
+      "peak_speed_la_0.028": 411.896,
+      "peak_speed_la_0.0028": 406.029
+    },
+    "lab8": {
+      "two_transistors": {
+        "peak_speed_report": 218.1,
+        "peak_speed": 218.792,
+        "peak_current_report": 82.65,
+        "peak_current": 82.7161,
+        "lowest_current_report": 0.0,
+        "lowest_current": 0.0,
+        "rms_speed": 0.816543
+      },
+      "three_transistors": {
+        "peak_speed_report": 213.74,
+        "peak_speed": 218.762,
+        "peak_current_report": 82.76,
+        "peak_current": 82.7161,
+        "lowest_current_report": -31.3,
+        "lowest_current": -30.8556,
+        "rms_speed": 1.16231
+      }
+    }
+  },
+  "solvers": {
+    "order": {
+      "Euler": 1.02765,
+      "Heun": 1.99527,
+      "RK4": 3.99971
+    },
+    "stable": {
+      "first": true,
+      "second": true,
+      "third": false
+    },
+    "third_at_25": -208.6
+  },
+  "capacitor": {
+    "amplitude_a": 1.02186,
+    "phase_deg": 90.0,
+    "amplitude_report_a": 0.0722566,
+    "phase_report_deg": -90.0
+  },
+  "speed": {
+    "steps": 10000000,
+    "seconds": 0.656609
+  }
+}
