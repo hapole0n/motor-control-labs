@@ -8,7 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-000080)](LICENSE)
 ![C and Python](https://img.shields.io/badge/C%20and%20Python-3.11%2B-008080)
 
-Moje sprawozdanie z grudnia 2024 kończy się tak: „Sprzężenie prędkościowe zostało wykonane. Jednak nie wiem, jak zrealizować sprzężenie zwrotne prądowe i, tym bardziej, kaskadowe”. Po dwóch latach wróciłem do tego silnika i zrobiłem jedno i drugie.
+Moje sprawozdanie z grudnia 2024 kończy się tak: „Sprzężenie prędkościowe zostało wykonane. Jednak nie wiem, jak zrealizować sprzężenie zwrotne prądowe i, tym bardziej, kaskadowe”. Po dwóch latach wróciłem do tego silnika i teraz jest tu jedno i drugie.
 
 To symulacja silnika prądu stałego, mostka H i trzech regulatorów w kaskadzie: położenia, prędkości i prądu. Silnik osiąga 100 rad/s w 0,13 s, a prąd zatrzymuje się na ograniczeniu 30 A. Rdzeń napisany w C liczy każde przełączenie tranzystorów z krokiem jednej mikrosekundy. Dziesięć sekund pracy napędu zajmuje mu mniej niż sekundę.
 
@@ -146,7 +146,7 @@ docs/        szczegóły nastaw, rysunki, filmy
 
 ## O projekcie
 
-Laboratoria z przedmiotu Modelowanie i symulacja układów czasu rzeczywistego, Politechnika Lubelska, jesień 2024. Symulację w C, kaskadę i testy napisałem w grudniu 2026.
+Laboratoria z przedmiotu Modelowanie i symulacja układów czasu rzeczywistego, Politechnika Lubelska, jesień 2024. Symulacja w C, kaskada i testy powstały w grudniu 2026.
 
 Sprawozdania pochodzą z okresu od października do grudnia 2024, ich daty są w [coursework/README.md](coursework/README.md). Pliki trafiły do gita w grudniu 2026, a każdy commit ma datę dnia, w którym powstał.
 

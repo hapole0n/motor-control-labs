@@ -8,7 +8,7 @@ English | [Polski](README.pl.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-000080)](LICENSE)
 ![C and Python](https://img.shields.io/badge/C%20and%20Python-3.11%2B-008080)
 
-My laboratory report from December 2024 ended like this: "The speed feedback has been done. However, I do not know how to do the current feedback, and even less the cascade." Two years later I came back to that motor and did both.
+My laboratory report from December 2024 ended like this: "The speed feedback has been done. However, I do not know how to do the current feedback, and even less the cascade." Two years later I came back to that motor. Now both are here.
 
 This is a simulation of a DC motor, an H bridge and three controllers in cascade: position, speed and current. The motor reaches 100 rad/s in 0.13 s and the current stays at its limit of 30 A. The core is written in C and calculates every switching of the transistors with a step of one microsecond. Ten seconds of the drive take it less than a second.
 
