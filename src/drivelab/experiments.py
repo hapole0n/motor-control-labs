@@ -56,6 +56,7 @@ def start(c: Config, seconds: float = 3.0) -> tuple[Result, dict]:
     r = run(c, seconds, 100.0, LOAD, substeps=round(1e6 / c.fpwm))
     return r, {
         "peak_speed": float(r.w.max()),
+        "lowest_speed": float(r.w.min()),
         "overshoot_percent": float(r.w.max() - 100),
         "peak_current_a": float(r.i.max()),
         "lowest_current_a": float(r.i.min()),

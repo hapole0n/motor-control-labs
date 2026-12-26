@@ -2,17 +2,17 @@ English | [Polski](README.pl.md)
 
 # motor-control-labs
 
-![Animated banner: cross section of a DC motor that turns, with needles for speed and current and an oscilloscope](docs/assets/banner.gif)
+![A DC motor in section starts, gets a load, changes direction and stops. Next to it needles, the H bridge with the way of the current and a scope](docs/assets/banner.webp)
 
 [![CI](https://github.com/hapole0n/motor-control-labs/actions/workflows/ci.yml/badge.svg)](https://github.com/hapole0n/motor-control-labs/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-000080)](LICENSE)
 ![C and Python](https://img.shields.io/badge/C%20and%20Python-3.11%2B-008080)
 
-A DC motor, an H bridge and three controllers in cascade: position, speed and current. Every switching of the transistors is simulated in C, and ten seconds of the drive with a step of one microsecond take less than a second. The gains come from formulas. The motor reaches 100 rad/s in 0.13 s and its current stays at the limit of 30 A.
-
 My laboratory report from December 2024 ended like this: "The speed feedback has been done. However, I do not know how to do the current feedback, and even less the cascade." Two years later I came back to that motor and did both.
 
-![Start of the motor with the controller from the report and with the cascade, side by side](docs/assets/race.gif)
+This is a simulation of a DC motor, an H bridge and three controllers in cascade: position, speed and current. The motor reaches 100 rad/s in 0.13 s and the current stays at its limit of 30 A. The core is written in C and calculates every switching of the transistors with a step of one microsecond. Ten seconds of the drive take it less than a second.
+
+![The same start with the controller from my report and with the cascade: motors, needles, speed and current](docs/assets/race.webp)
 
 On the left is the controller from the report. The lines are the new simulation, the white points are read from the Simulink picture in the report. On the right is the cascade with the same motor, supply and load.
 
@@ -25,9 +25,23 @@ On the left is the controller from the report. The lines are the new simulation,
 
 `drivelab start` prints this table. All numbers of this page are in [results.json](results.json), written by `drivelab results`.
 
-## Why the old controller ran over
+The old controller set the duty of the bridge directly and did not know that a duty cannot be larger than 1. During the whole start its integral kept growing. The motor passed 100 rad/s at full voltage and gained another 119 rad/s before the integral was used up. Then it coasted down to 34 rad/s, because with two transistors nothing brakes it.
 
-The speed controller set the duty of the bridge directly and did not know that a duty cannot be larger than 1. During the whole start its integral kept growing. The motor passed 100 rad/s at full voltage and needed another 119 rad/s before the integral was used up. Then the transistor closed and the motor coasted down to 34 rad/s, because with two transistors nothing brakes it.
+At the beginning of the film the shaft turns backwards. The field winding is switched on together with the bridge and its current grows slowly, so for a moment the load is stronger than the motor: -3.7 rad/s with the old controller (-4.3 in the picture of the report), -10.7 with the cascade, which limits the current. That is why the last row of the table switches the field on first.
+
+## Inside the bridge
+
+![Two milliseconds of the bridge: the transistors switch, the lit way of the current changes, the current follows the wanted value](docs/assets/slow_motion.webp)
+
+This is 1.8 ms of the current loop, slowed down 5000 times. The controller wants the current to go from -1 A to 1 A and back. At first the motor brakes and every pulse sends energy back to the supply. After the step the controller leaves the voltage on for a few periods, then it returns to short pulses that hold 1 A. On the way down it turns the voltage round.
+
+## Braking
+
+![The duty falls: with two transistors the motor coasts, with three it brakes and returns energy](docs/assets/braking.webp)
+
+The duty falls from 0.70 to 0.30, there is no load and no controller. With two transistors the pause runs through a diode, the current cannot turn round and the motor needs 2.46 s to get below 100 rad/s. With three transistors it needs 0.19 s. The current goes to -27 A, and 200 J of the 374 J that the shaft loses return to the supply.
+
+The cascade uses three transistors. It stops the motor from 100 rad/s in 0.09 s.
 
 ## How the cascade works
 
@@ -45,40 +59,17 @@ flowchart LR
 
 The speed controller does not set a voltage any more. It asks for a current, and this request has a limit. Each controller stops its integral when its output is at the limit and the error pushes further.
 
-### Gains from formulas
-
-The new duty works one period of the bridge after the measurement, and the pulse sits in the middle of the period. Together this is a delay of 1.5 periods, T = 150 us.
-
-- Current loop, modulus optimum: `kp = L / (2 T Vdc)`, and the zero of the controller cancels the time constant L/R of the winding. The open loop is then `exp(-s T) / (2 T s)`. It crosses 1 at `1 / (4 pi T)` = 531 Hz, where the delay costs half a radian, so the phase margin is 90 - 28.6 = 61.4 degrees for any motor.
-- Speed loop, symmetrical optimum: `kp = J / (2 k Tw)`, `Ti = 4 Tw`, with Tw = 0.8 ms as the sum of the small delays and k as the torque per ampere.
-
-![Gain and phase of the open current and speed loops with the margins marked](docs/assets/bode.png)
-
-The textbook gives the overshoot of both loops for a small step. The simulation with real switching is close to it:
-
-| Small step | Simulated | Textbook |
-|---|---:|---:|
-| current | 3.7 % | 4.3 % |
-| speed | 49.8 % | 43.4 % |
-| speed, with a filter on the reference | 6.6 % | 8.1 % |
-
-The filter is used in all the runs above. After a load step of 10 N m the speed falls by 1.2 rad/s and is back within 0.2 rad/s after 9 ms.
-
-### Two or three transistors
-
-![Path of the current in the bridge for both ways of switching](docs/assets/bridge.gif)
-
-The same duty of 0.30 at the same speed, slowed to 200 Hz so that it can be seen. With two transistors the pause runs through a diode, the current stops at zero and the motor coasts. With three transistors Q2 conducts during the pause, the current can turn round, and the motor brakes and returns energy to the supply.
-
-### Position
-
-![Ten turns of the shaft: angle, speed and current](docs/assets/position.png)
-
-Far from the target the position controller asks for the speed from which 70 % of the full torque can still stop the motor, and close to it for a speed proportional to the distance. Ten turns take 0.550 s without overshoot. With 30 A no controller could do it faster than in 0.489 s.
-
-### The same controllers in integers
+The gains come from formulas: the modulus optimum for the current, the symmetrical optimum for the speed. [docs/details.md](docs/details.md) has the derivation, the stability margins and the position loop, which turns the shaft ten times in 0.550 s without overshoot. With 30 A no controller could do it faster than in 0.489 s.
 
 [core/pi.c](core/pi.c) has every controller in double precision and in 32 bit integers. In a run with a start, a load step and a change of direction the speeds of the two versions differ by at most 0.01 rad/s. On an ATmega328P at 16 MHz one step of the current controller takes 863 clock cycles, 54 us, so it fits into the 100 us period of the bridge. I measured this in the simulator simavr with [tools/avr_cycles.py](tools/avr_cycles.py), not on a board.
+
+## When one gain is wrong
+
+![Three motors side by side: gains of the speed controller too small, from the formula, too large](docs/assets/gain_speed.webp)
+
+All three motors start to 100 rad/s and get a load of 15 N m after 0.4 s. With gains 20 times too small the speed swings for a long time and falls to 94 rad/s under the load. With the formula it falls to 98 and comes back. With gains 5 times too large the current shakes by 7 A.
+
+The gain margin says that the loop starts to shake when its gains are 2.73 times larger. In the simulation with real switching it happens at 2.47. `drivelab gains` prints these numbers. The films for the integral and for the position controller are in [docs/details.md](docs/details.md#three-wrong-gains).
 
 ## Is it the same motor
 
@@ -101,6 +92,7 @@ In that report I modelled one motor twice, with integrators and with transfer fu
 | laboratory 8, 2024 | report says 100 RPM, the signal was in rad/s, so the motor ran at 955 RPM | units in the names of all columns |
 | laboratory 1, 2024 | capacitor current 14 times too small and with the wrong sign of the phase | `circuits.py` with complex impedance |
 | this repository | the first position loop, tuned on ten turns, passed the target by 31 % on a move of 0.7 degree, because the current needs 7 ms to change its sign | half the gain, tests with seven distances from 0.7 degree to 25 turns |
+| this repository | `margins` always took the gains from the formula, also for a drive with other gains | it takes the gains of the drive, `tests/test_wrong_gains.py` |
 | this repository | the first reading of the old pictures missed the current of 0 A, the line is darker there | lower threshold, brightness as weight in `tools/read_scope.py` |
 
 ## Run it
@@ -110,10 +102,13 @@ A C compiler is needed.
 ```bash
 git clone https://github.com/hapole0n/motor-control-labs
 cd motor-control-labs
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[test]"
 drivelab start
 drivelab tune --fpwm 20000 --divide 5
 drivelab position --turns 3
+drivelab brake
+drivelab gains
 pytest
 ```
 
@@ -137,8 +132,9 @@ src/drivelab motor, drive (binding), tune, experiments, ode, circuits, command l
 firmware/    measurement of the controllers on an ATmega328P
 coursework/  MATLAB code from the reports, unchanged
 data/        curves read from the old scope pictures (docs/simulink)
-tests/       47 tests: energy balance, algebra, margins, limits, integers, old reports
-tools/       reading of the pictures, clock cycles, figures of this page
+tests/       56 tests: energy balance, algebra, margins, limits, integers, braking, old reports
+tools/       reading of the pictures, clock cycles, films (films.py) and charts (make_assets.py)
+docs/        details of the tuning, pictures, films
 ```
 
 ## Limits
@@ -151,5 +147,7 @@ tools/       reading of the pictures, clock cycles, figures of this page
 ## About
 
 Laboratories of the course Modelling and Simulation of Real-Time Systems, Lublin University of Technology, autumn 2024. The simulation in C, the cascade and the tests were written in December 2026.
+
+The reports are from October to December 2024, their dates are in [coursework/README.md](coursework/README.md). The files were put into git in December 2026, and all commits carry the day on which they were made.
 
 Oleh Kropyva, mail@kropyva.com

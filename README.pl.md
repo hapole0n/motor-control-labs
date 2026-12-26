@@ -2,17 +2,17 @@
 
 # motor-control-labs
 
-![Animowany baner: przekrój obracającego się silnika prądu stałego, wskaźniki prędkości i prądu, oscyloskop](docs/assets/banner.gif)
+![Przekrój silnika prądu stałego: rozruch, obciążenie, zmiana kierunku i zatrzymanie. Obok wskaźniki, mostek H z drogą prądu i oscyloskop](docs/assets/banner.webp)
 
 [![CI](https://github.com/hapole0n/motor-control-labs/actions/workflows/ci.yml/badge.svg)](https://github.com/hapole0n/motor-control-labs/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-000080)](LICENSE)
 ![C and Python](https://img.shields.io/badge/C%20and%20Python-3.11%2B-008080)
 
-Silnik prądu stałego, mostek H i trzy regulatory w kaskadzie: położenia, prędkości i prądu. Symulacja w C liczy każde przełączenie tranzystorów, a dziesięć sekund pracy napędu z krokiem jednej mikrosekundy zajmuje jej mniej niż sekundę. Nastawy wynikają ze wzorów. Silnik osiąga 100 rad/s w 0,13 s, a prąd zatrzymuje się na ograniczeniu 30 A.
-
 Moje sprawozdanie z grudnia 2024 kończy się tak: „Sprzężenie prędkościowe zostało wykonane. Jednak nie wiem, jak zrealizować sprzężenie zwrotne prądowe i, tym bardziej, kaskadowe". Po dwóch latach wróciłem do tego silnika i zrobiłem jedno i drugie.
 
-![Rozruch silnika z regulatorem ze sprawozdania i z kaskadą, obok siebie](docs/assets/race.gif)
+To symulacja silnika prądu stałego, mostka H i trzech regulatorów w kaskadzie: położenia, prędkości i prądu. Silnik osiąga 100 rad/s w 0,13 s, a prąd zatrzymuje się na ograniczeniu 30 A. Rdzeń napisany w C liczy każde przełączenie tranzystorów z krokiem jednej mikrosekundy. Dziesięć sekund pracy napędu zajmuje mu mniej niż sekundę.
+
+![Ten sam rozruch z regulatorem ze sprawozdania i z kaskadą: silniki, wskaźniki, prędkość i prąd](docs/assets/race.webp)
 
 Po lewej pracuje regulator ze sprawozdania. Linie to nowa symulacja, a białe punkty odczytałem z wykresu Simulinka w sprawozdaniu. Po prawej jest kaskada z tym samym silnikiem, zasilaniem i obciążeniem.
 
@@ -25,9 +25,23 @@ Po lewej pracuje regulator ze sprawozdania. Linie to nowa symulacja, a białe pu
 
 Tę tabelę wypisuje `drivelab start`. Wszystkie liczby z tej strony są w pliku [results.json](results.json), który tworzy `drivelab results`.
 
-## Dlaczego stary regulator przekraczał prędkość
+Stary regulator ustawiał wypełnienie mostka bezpośrednio i nie wiedział, że wypełnienie nie może być większe od 1. Przez cały rozruch jego całka rosła. Silnik minął 100 rad/s przy pełnym napięciu i przyspieszył o kolejne 119 rad/s, zanim całka zmalała. Potem zwolnił z rozpędu do 34 rad/s, bo przy dwóch tranzystorach nic go nie hamuje.
 
-Regulator prędkości ustawiał wypełnienie mostka bezpośrednio i nie wiedział, że wypełnienie nie może być większe od 1. Przez cały rozruch jego całka rosła. Silnik minął 100 rad/s przy pełnym napięciu i przyspieszył o kolejne 119 rad/s, zanim całka zmalała. Potem tranzystor się zamknął, a silnik zwolnił z rozpędu do 34 rad/s, bo przy dwóch tranzystorach nic go nie hamuje.
+Na początku filmu wał obraca się do tyłu. Wzbudzenie jest włączane razem z mostkiem, a jego prąd rośnie powoli, więc przez chwilę obciążenie jest silniejsze od silnika: -3,7 rad/s ze starym regulatorem (-4,3 na wykresie ze sprawozdania) i -10,7 z kaskadą, która ogranicza prąd. Dlatego w ostatnim wierszu tabeli wzbudzenie jest włączone wcześniej.
+
+## W środku mostka
+
+![Dwie milisekundy pracy mostka: tranzystory się przełączają, podświetlona droga prądu się zmienia, prąd idzie za wartością zadaną](docs/assets/slow_motion.webp)
+
+Film pokazuje 1,8 ms pracy pętli prądu, zwolnione 5000 razy. Regulator chce, żeby prąd zmienił się z -1 A na 1 A i z powrotem. Na początku silnik hamuje, a każdy impuls odsyła energię do zasilania. Po skoku regulator zostawia napięcie włączone przez kilka okresów, potem wraca do krótkich impulsów, które utrzymują 1 A. W drodze w dół odwraca napięcie.
+
+## Hamowanie
+
+![Wypełnienie maleje: przy dwóch tranzystorach silnik zwalnia z rozpędu, przy trzech hamuje i oddaje energię](docs/assets/braking.webp)
+
+Wypełnienie spada z 0,70 do 0,30, nie ma obciążenia ani regulatora. Przy dwóch tranzystorach prąd w przerwie płynie przez diodę i nie może zmienić kierunku, więc silnik schodzi poniżej 100 rad/s dopiero po 2,46 s. Przy trzech tranzystorach wystarcza 0,19 s. Prąd dochodzi wtedy do -27 A, a z 374 J, które traci wał, 200 J wraca do zasilania.
+
+Kaskada używa trzech tranzystorów. Zatrzymuje silnik ze 100 rad/s w 0,09 s.
 
 ## Jak działa kaskada
 
@@ -45,40 +59,17 @@ flowchart LR
 
 Regulator prędkości nie ustawia już napięcia. Żąda prądu, a to żądanie ma ograniczenie. Każdy regulator zatrzymuje całkę, gdy jego wyjście jest na ograniczeniu, a uchyb pcha je dalej.
 
-### Nastawy ze wzorów
-
-Nowe wypełnienie zaczyna działać jeden okres mostka po pomiarze, a impuls leży w środku okresu. Razem daje to opóźnienie 1,5 okresu, T = 150 us.
-
-- Pętla prądu, optimum modułu: `kp = L / (2 T Vdc)`, a zero regulatora skraca stałą czasową L/R uzwojenia. Zostaje pętla otwarta `exp(-s T) / (2 T s)`. Przecina 1 przy `1 / (4 pi T)` = 531 Hz, gdzie opóźnienie zabiera pół radiana, więc zapas fazy wynosi 90 - 28,6 = 61,4 stopnia dla każdego silnika.
-- Pętla prędkości, optimum symetryczne: `kp = J / (2 k Tw)`, `Ti = 4 Tw`, gdzie Tw = 0,8 ms to suma małych opóźnień, a k to moment na amper.
-
-![Wzmocnienie i faza otwartych pętli prądu i prędkości z zaznaczonymi zapasami](docs/assets/bode.png)
-
-Podręcznik podaje przeregulowanie obu pętli dla małego skoku. Symulacja z prawdziwym przełączaniem daje podobne wartości:
-
-| Mały skok | Symulacja | Podręcznik |
-|---|---:|---:|
-| prąd | 3,7 % | 4,3 % |
-| prędkość | 49,8 % | 43,4 % |
-| prędkość z filtrem wartości zadanej | 6,6 % | 8,1 % |
-
-We wszystkich przebiegach powyżej filtr jest włączony. Po skoku obciążenia o 10 N m prędkość spada o 1,2 rad/s i po 9 ms wraca do granicy 0,2 rad/s.
-
-### Dwa czy trzy tranzystory
-
-![Droga prądu w mostku przy obu sposobach sterowania](docs/assets/bridge.gif)
-
-To samo wypełnienie 0,30 i ta sama prędkość, częstotliwość zmniejszona do 200 Hz, żeby było coś widać. Przy dwóch tranzystorach prąd w przerwie płynie przez diodę, zatrzymuje się na zerze i silnik obraca się z rozpędu. Przy trzech w przerwie przewodzi Q2, prąd może zmienić kierunek, a silnik hamuje i oddaje energię do zasilania.
-
-### Położenie
-
-![Dziesięć obrotów wału: kąt, prędkość i prąd](docs/assets/position.png)
-
-Daleko od celu regulator położenia żąda takiej prędkości, z której silnik zdąży się zatrzymać przy 70 % pełnego momentu, a blisko celu prędkości proporcjonalnej do odległości. Dziesięć obrotów trwa 0,550 s bez przeregulowania. Przy 30 A żaden regulator nie zrobi tego szybciej niż w 0,489 s.
-
-### Te same regulatory na liczbach całkowitych
+Nastawy wynikają ze wzorów: dla prądu z optimum modułu, dla prędkości z optimum symetrycznego. W [docs/details.pl.md](docs/details.pl.md) jest wyprowadzenie, zapasy stabilności i pętla położenia, która obraca wał dziesięć razy w 0,550 s bez przeregulowania. Przy 30 A żaden regulator nie zrobi tego szybciej niż w 0,489 s.
 
 W [core/pi.c](core/pi.c) każdy regulator jest w dwóch wersjach: podwójnej precyzji i na 32-bitowych liczbach całkowitych. W przebiegu z rozruchem, skokiem obciążenia i zmianą kierunku prędkości obu wersji różnią się najwyżej o 0,01 rad/s. Na ATmega328P z zegarem 16 MHz jeden krok regulatora prądu zajmuje 863 takty, czyli 54 us, więc mieści się w okresie mostka 100 us. Zmierzyłem to w symulatorze simavr skryptem [tools/avr_cycles.py](tools/avr_cycles.py), a nie na płytce.
+
+## Gdy jedna nastawa jest zła
+
+![Trzy silniki obok siebie: nastawy regulatora prędkości za małe, ze wzoru i za duże](docs/assets/gain_speed.webp)
+
+Wszystkie trzy silniki ruszają do 100 rad/s, a po 0,4 s dostają obciążenie 15 N m. Przy nastawach 20 razy za małych prędkość długo się waha i pod obciążeniem spada do 94 rad/s. Przy nastawach ze wzoru spada do 98 i wraca. Przy 5 razy za dużych prąd drga o 7 A.
+
+Z zapasu wzmocnienia wynika, że pętla zacznie drgać przy nastawach 2,73 raza większych. W symulacji z prawdziwym przełączaniem dzieje się to przy 2,47. Te liczby wypisuje `drivelab gains`. Filmy o całce i o regulatorze położenia są w [docs/details.pl.md](docs/details.pl.md#trzy-złe-nastawy).
 
 ## Czy to ten sam silnik
 
@@ -101,6 +92,7 @@ W tamtym sprawozdaniu zamodelowałem jeden silnik dwa razy: na integratorach i n
 | laboratorium 8, 2024 | w sprawozdaniu jest 100 RPM, a sygnał był w rad/s, więc silnik kręcił się z prędkością 955 obr./min | jednostki w nazwach wszystkich kolumn |
 | laboratorium 1, 2024 | prąd kondensatora 14 razy za mały i ze złym znakiem fazy | `circuits.py` z impedancją zespoloną |
 | to repozytorium | pierwsza pętla położenia, dobrana na dziesięciu obrotach, przy ruchu o 0,7 stopnia mijała cel o 31 %, bo prąd zmienia znak dopiero po 7 ms | wzmocnienie o połowę mniejsze, testy dla siedmiu odległości od 0,7 stopnia do 25 obrotów |
+| to repozytorium | `margins` zawsze liczyło zapasy dla nastaw ze wzoru, także gdy napęd miał inne | bierze nastawy napędu, `tests/test_wrong_gains.py` |
 | to repozytorium | pierwszy odczyt starych wykresów gubił prąd 0 A, bo linia jest tam ciemniejsza | niższy próg i jasność jako waga w `tools/read_scope.py` |
 
 ## Uruchomienie
@@ -110,10 +102,13 @@ Potrzebny jest kompilator C.
 ```bash
 git clone https://github.com/hapole0n/motor-control-labs
 cd motor-control-labs
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[test]"
 drivelab start
 drivelab tune --fpwm 20000 --divide 5
 drivelab position --turns 3
+drivelab brake
+drivelab gains
 pytest
 ```
 
@@ -137,8 +132,9 @@ src/drivelab motor, drive (połączenie z C), tune, experiments, ode, circuits, 
 firmware/    pomiar regulatorów na ATmega328P
 coursework/  kod MATLAB ze sprawozdań, bez zmian
 data/        przebiegi odczytane ze starych wykresów (docs/simulink)
-tests/       47 testów: bilans energii, algebra, zapasy, ograniczenia, liczby całkowite, stare sprawozdania
-tools/       odczyt wykresów, takty zegara, rysunki z tej strony
+tests/       56 testów: bilans energii, algebra, zapasy, ograniczenia, liczby całkowite, hamowanie, stare sprawozdania
+tools/       odczyt wykresów, takty zegara, filmy (films.py) i wykresy (make_assets.py)
+docs/        szczegóły nastaw, rysunki, filmy
 ```
 
 ## Ograniczenia
@@ -151,5 +147,7 @@ tools/       odczyt wykresów, takty zegara, rysunki z tej strony
 ## O projekcie
 
 Laboratoria z przedmiotu Modelowanie i symulacja układów czasu rzeczywistego, Politechnika Lubelska, jesień 2024. Symulację w C, kaskadę i testy napisałem w grudniu 2026.
+
+Sprawozdania pochodzą z okresu od października do grudnia 2024, ich daty są w [coursework/README.md](coursework/README.md). Pliki trafiły do gita w grudniu 2026, a każdy commit ma datę dnia, w którym powstał.
 
 Oleh Kropyva, mail@kropyva.com

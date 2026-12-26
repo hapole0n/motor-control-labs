@@ -322,6 +322,8 @@ class Scope:
             self.p.disc(x[-1], y[-1], 4.2, mix(DARK, colour, 0.5))
             self.p.disc(x[-1], y[-1], 2.4, (255, 255, 255))
 
-    def label(self):
-        if self.title:
-            self.p.text(self.x + self.w - 5, self.y + 3, self.title, self.size, self.colour, False, "ra")
+    def label(self, corner: str = "ra"):
+        """Name of the curve in a corner: ra right top, rd right bottom, ld left bottom."""
+        x = self.x + (self.w - 5 if corner[0] == "r" else 5)
+        y = self.y + (3 if corner[1] == "a" else self.h - 3)
+        self.p.text(x, y, self.title, self.size, self.colour, False, corner)

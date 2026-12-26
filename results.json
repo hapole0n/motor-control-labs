@@ -21,6 +21,7 @@
   "start": {
     "report_two_transistors": {
       "peak_speed": 218.792,
+      "lowest_speed": -3.67948,
       "overshoot_percent": 118.792,
       "peak_current_a": 82.7161,
       "lowest_current_a": 0.0,
@@ -28,6 +29,7 @@
     },
     "report_three_transistors": {
       "peak_speed": 218.762,
+      "lowest_speed": -3.67948,
       "overshoot_percent": 118.762,
       "peak_current_a": 82.7161,
       "lowest_current_a": -30.8556,
@@ -35,6 +37,7 @@
     },
     "cascade_same_start": {
       "peak_speed": 100.459,
+      "lowest_speed": -10.6844,
       "overshoot_percent": 0.459142,
       "peak_current_a": 30.0167,
       "lowest_current_a": -2.42309e-07,
@@ -42,6 +45,7 @@
     },
     "cascade_field_first": {
       "peak_speed": 100.121,
+      "lowest_speed": -0.0929992,
       "overshoot_percent": 0.120693,
       "peak_current_a": 29.9502,
       "lowest_current_a": 0.0,
@@ -294,6 +298,6 @@
   },
   "speed": {
     "steps": 10000000,
-    "seconds": 0.960882
+    "seconds": 0.532458
   }
 }

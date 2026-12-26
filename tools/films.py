@@ -84,7 +84,7 @@ def banner():
         up.add(r.t, r.w, GREEN, t, 1.8, True, True)
         low.add(r.t, r.i, AMBER, t, 1.8, True, True)
         up.label()
-        low.label()
+        low.label("ld")
         put(s, c, p, 1, 1)
         tasks = [("notepad", "readme"), ("motor", "motor.avi"), ("power", "bridge"), ("scope", "scope.exe")]
         s.taskbar(tasks, f"{t * 1000:04.0f} ms", active=1)
@@ -113,7 +113,7 @@ def race():
             rd.dial(p, 200, 66, 58, r.w[k], 220, "speed", "rad/s", RED if r.w[k] > 105 else INK)
             rd.dial(p, 332, 66, 58, r.i[k], 90, "current", "A", RED if abs(r.i[k]) > 31 else INK)
             p.rect(0, 134, p.w, p.h, DARK)
-            up = Scope(p, 0, 134, p.w, 80, 0, 235, 0, seconds, (0, 100, 200), GREEN, "speed, rad/s", 34)
+            up = Scope(p, 0, 134, p.w, 80, -30, 235, 0, seconds, (0, 100, 200), GREEN, "speed, rad/s", 34)
             low = Scope(p, 0, 216, p.w, p.h - 216, 0, 95, 0, seconds, (0, 30, 80), AMBER, "current, A", 34, 9.5)
             y = float(up.py(100))
             for q in np.arange(up.x, up.x + up.w, 8):
@@ -124,7 +124,7 @@ def race():
                 for q in np.arange(0.03, t, 0.045):
                     for z, name in ((up, "speed_rad_s"), (low, "current_a")):
                         v = np.interp(q, old["time_s"], old[name])
-                        p.disc(float(z.px(q)), float(z.py(max(v, 0))), 1.7, (255, 255, 255))
+                        p.disc(float(z.px(q)), float(z.py(v)), 1.7, (255, 255, 255))
             up.label()
             low.label()
             put(s, c, p, 1, 1)
@@ -161,7 +161,7 @@ def slow():
         amps.add(ms, ref(t), ICE, None, 1.0, False)
         volts.add(ms, v, BLUE, ms[k], 1.3, False)
         amps.add(ms, i, AMBER, ms[k], 2.0, True, True)
-        volts.label()
+        volts.label("ld")
         amps.label()
         put(s, c, p, 1, 1)
         yield s
@@ -176,7 +176,7 @@ def brake():
         s = Ostry(840, 330)
         for x, (m, r) in zip((8, 424), runs, strict=True):
             k, k0 = at(r, t), at(r, max(t - seconds / n, 0))
-            back = -230 * (r.duty * np.minimum(r.i, 0))[: k + 1].sum() / r.config.fpwm if m == 3 else 0.0
+            back = -230 * (r.duty * np.minimum(r.i, 0))[: k + 1].sum() / r.config.fpwm + 0.0
             name = ("two transistors: the motor coasts", "three transistors: the motor brakes")[m - 2]
             status = [f"duty {r.duty[k]:.2f}", f"returned to the supply {back:.0f} J"]
             c = s.window(x, 8, 408, 314, name, "motor", status=status)
@@ -192,7 +192,7 @@ def brake():
             up.add(r.t, r.w, GREEN, t, 1.8, True, True)
             low.add(r.t, r.i, AMBER, t, 1.8, True, True)
             up.label()
-            low.label()
+            low.label("rd")
             put(s, c, p, 1, 1)
         yield s
 
