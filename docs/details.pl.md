@@ -39,7 +39,7 @@ Górny wykres pokazuje, jak mocno pętla odpowiada na uchyb, który waha się z 
 
 ![Bez całki, całka ze wzoru, całka 10 razy za duża](assets/gain_integral.webp)
 
-Bez całki regulator żąda prądu tylko wtedy, gdy jest uchyb. Przy 15 N m prędkość zostaje o 1,1 rad/s za niska. Całka usuwa ten błąd. Gdy jest 10 razy za duża, prędkość waha się między 92 a 101 rad/s, a prąd między -25 a 30 A.
+Bez całki regulator żąda prądu tylko wtedy, gdy jest uchyb. Przy 15 N m prędkość zostaje o 1,1 rad/s za niska. Całka usuwa ten błąd. Gdy jest 10 razy za duża, prędkość pod obciążeniem waha się między 92 a 101 rad/s, a prąd między -25 a 30 A.
 
 ### Regulator położenia
 

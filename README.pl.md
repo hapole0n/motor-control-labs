@@ -122,7 +122,7 @@ r = run(c.with_(gains=tune(c).dict()), 1.0, ref=100, load=lambda t: 10.0 * (t > 
 print(r.w[-1], r.i.max())
 ```
 
-Notatnik [notebooks/cascade.ipynb](notebooks/cascade.ipynb) pokazuje cały napęd na wykresach.
+Notatnik [notebooks/cascade.ipynb](notebooks/cascade.ipynb) pokazuje cały napęd na wykresach. Potrzebuje `pip install -e ".[plots]" jupyter`.
 
 ## Układ repozytorium
 

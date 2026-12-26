@@ -39,7 +39,7 @@ The upper picture shows how strongly the loop answers an error that swings at a 
 
 ![No integral, integral from the formula, integral 10 times too large](assets/gain_integral.webp)
 
-Without the integral the controller needs an error to ask for a current. Under 15 N m the speed stays 1.1 rad/s too low. The integral removes this error. When it is 10 times too large, the speed swings between 92 and 101 rad/s and the current between -25 and 30 A.
+Without the integral the controller needs an error to ask for a current. Under 15 N m the speed stays 1.1 rad/s too low. The integral removes this error. When it is 10 times too large, the speed swings under load between 92 and 101 rad/s and the current between -25 and 30 A.
 
 ### Position controller
 

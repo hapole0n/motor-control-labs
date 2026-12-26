@@ -122,7 +122,7 @@ r = run(c.with_(gains=tune(c).dict()), 1.0, ref=100, load=lambda t: 10.0 * (t > 
 print(r.w[-1], r.i.max())
 ```
 
-[notebooks/cascade.ipynb](notebooks/cascade.ipynb) goes through the whole drive with plots.
+[notebooks/cascade.ipynb](notebooks/cascade.ipynb) goes through the whole drive with plots. It needs `pip install -e ".[plots]" jupyter`.
 
 ## Structure
 
