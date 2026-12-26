@@ -8,7 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-000080)](LICENSE)
 ![C and Python](https://img.shields.io/badge/C%20and%20Python-3.11%2B-008080)
 
-Moje sprawozdanie z grudnia 2024 kończy się tak: „Sprzężenie prędkościowe zostało wykonane. Jednak nie wiem, jak zrealizować sprzężenie zwrotne prądowe i, tym bardziej, kaskadowe". Po dwóch latach wróciłem do tego silnika i zrobiłem jedno i drugie.
+Moje sprawozdanie z grudnia 2024 kończy się tak: „Sprzężenie prędkościowe zostało wykonane. Jednak nie wiem, jak zrealizować sprzężenie zwrotne prądowe i, tym bardziej, kaskadowe”. Po dwóch latach wróciłem do tego silnika i zrobiłem jedno i drugie.
 
 To symulacja silnika prądu stałego, mostka H i trzech regulatorów w kaskadzie: położenia, prędkości i prądu. Silnik osiąga 100 rad/s w 0,13 s, a prąd zatrzymuje się na ograniczeniu 30 A. Rdzeń napisany w C liczy każde przełączenie tranzystorów z krokiem jednej mikrosekundy. Dziesięć sekund pracy napędu zajmuje mu mniej niż sekundę.
 
@@ -23,7 +23,7 @@ Po lewej pracuje regulator ze sprawozdania. Linie to nowa symulacja, a białe pu
 | kaskada, taki sam rozruch | 100,5 rad/s | 30,0 A | 0,58 s |
 | kaskada, wzbudzenie włączone wcześniej | 100,1 rad/s | 30,0 A | 0,13 s |
 
-Tę tabelę wypisuje `drivelab start`. Wszystkie liczby z tej strony są w pliku [results.json](results.json), który tworzy `drivelab results`.
+Tę tabelę wypisuje `drivelab start`. Wyniki symulacji są w pliku [results.json](results.json), który tworzy `drivelab results`.
 
 Stary regulator ustawiał wypełnienie mostka bezpośrednio i nie wiedział, że wypełnienie nie może być większe od 1. Przez cały rozruch jego całka rosła. Silnik minął 100 rad/s przy pełnym napięciu i przyspieszył o kolejne 119 rad/s, zanim całka zmalała. Potem zwolnił z rozpędu do 34 rad/s, bo przy dwóch tranzystorach nic go nie hamuje.
 
@@ -67,7 +67,7 @@ W [core/pi.c](core/pi.c) każdy regulator jest w dwóch wersjach: podwójnej pre
 
 ![Trzy silniki obok siebie: nastawy regulatora prędkości za małe, ze wzoru i za duże](docs/assets/gain_speed.webp)
 
-Wszystkie trzy silniki ruszają do 100 rad/s, a po 0,4 s dostają obciążenie 15 N m. Przy nastawach 20 razy za małych prędkość długo się waha i pod obciążeniem spada do 94 rad/s. Przy nastawach ze wzoru spada do 98 i wraca. Przy 5 razy za dużych prąd drga o 7 A.
+Wszystkie trzy silniki ruszają do 100 rad/s, a po 0,4 s dostają obciążenie 15 N m. Przy nastawach 20 razy za małych prędkość długo się waha i pod obciążeniem spada do 94 rad/s. Przy nastawach ze wzoru spada do 98 i wraca. Przy 5 razy za dużych prąd pod obciążeniem waha się między 2 a 30 A (odchylenie standardowe 7,2 A).
 
 Z zapasu wzmocnienia wynika, że pętla zacznie drgać przy nastawach 2,73 raza większych. W symulacji z prawdziwym przełączaniem dzieje się to przy 2,47. Te liczby wypisuje `drivelab gains`. Filmy o całce i o regulatorze położenia są w [docs/details.pl.md](docs/details.pl.md#trzy-złe-nastawy).
 
@@ -91,7 +91,7 @@ W tamtym sprawozdaniu zamodelowałem jeden silnik dwa razy: na integratorach i n
 | laboratorium 8, 2024 | całka bez ograniczenia, przeregulowanie 119 %, prąd 83 A | ograniczenia i zatrzymywana całka w każdym regulatorze |
 | laboratorium 8, 2024 | w sprawozdaniu jest 100 RPM, a sygnał był w rad/s, więc silnik kręcił się z prędkością 955 obr./min | jednostki w nazwach wszystkich kolumn |
 | laboratorium 1, 2024 | prąd kondensatora 14 razy za mały i ze złym znakiem fazy | `circuits.py` z impedancją zespoloną |
-| to repozytorium | pierwsza pętla położenia, dobrana na dziesięciu obrotach, przy ruchu o 0,7 stopnia mijała cel o 31 %, bo prąd zmienia znak dopiero po 7 ms | wzmocnienie o połowę mniejsze, testy dla siedmiu odległości od 0,7 stopnia do 25 obrotów |
+| to repozytorium | pierwsza pętla położenia, dobrana na dziesięciu obrotach, przy ruchu o 0,7 stopnia mijała cel o 31 %, bo prąd potrzebuje 7 ms, żeby przejść z 22 A na -26 A | wzmocnienie o połowę mniejsze, testy dla siedmiu odległości od 0,7 stopnia do 25 obrotów |
 | to repozytorium | `margins` zawsze liczyło zapasy dla nastaw ze wzoru, także gdy napęd miał inne | bierze nastawy napędu, `tests/test_wrong_gains.py` |
 | to repozytorium | pierwszy odczyt starych wykresów gubił prąd 0 A, bo linia jest tam ciemniejsza | niższy próg i jasność jako waga w `tools/read_scope.py` |
 
@@ -132,7 +132,7 @@ src/drivelab motor, drive (połączenie z C), tune, experiments, ode, circuits, 
 firmware/    pomiar regulatorów na ATmega328P
 coursework/  kod MATLAB ze sprawozdań, bez zmian
 data/        przebiegi odczytane ze starych wykresów (docs/simulink)
-tests/       56 testów: bilans energii, algebra, zapasy, ograniczenia, liczby całkowite, hamowanie, stare sprawozdania
+tests/       60 testów: bilans energii, algebra, mostek, zapasy, ograniczenia, liczby całkowite, hamowanie, stare sprawozdania
 tools/       odczyt wykresów, takty zegara, filmy (films.py) i wykresy (make_assets.py)
 docs/        szczegóły nastaw, rysunki, filmy
 ```
@@ -142,7 +142,7 @@ docs/        szczegóły nastaw, rysunki, filmy
 - To tylko symulacja. Prawdziwy silnik nie był podłączony.
 - Silnik jest gotowym zestawem parametrów z biblioteki Simulinka: stałe parametry, brak nasycenia żelaza, brak nagrzewania.
 - Zasilanie jest idealne i przyjmuje energię hamowania. Prawdziwe wymaga rezystora hamowania albo akumulatora.
-- Z enkoderem 1000 linii i bez filtru prąd tętni o 3,5 A, z filtrem 2 ms o 0,7 A, ale wtedy skok obciążenia kosztuje 2,8 rad/s zamiast 1,3. Tabele powyżej zakładają idealne czujniki.
+- Z enkoderem 1000 linii i bez filtru prąd waha się między -5 a 20 A (odchylenie standardowe 3,5 A). Z filtrem 2 ms mieści się między 6 a 9 A (odchylenie standardowe 0,7 A), ale wtedy skok obciążenia kosztuje 2,8 rad/s zamiast 1,3. Tabele powyżej zakładają idealne czujniki.
 
 ## O projekcie
 

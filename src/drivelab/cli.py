@@ -78,9 +78,10 @@ def _gains() -> None:
         for f in ex.FACTORS[what]:
             m = ex.wrong_gain(what, f)[1]
             print(f"  {label:14} x {f:<5g} lowest with load {m['lowest_speed_with_load']:5.1f} rad/s", end=", ")
-            print(
-                f"at the end {m['mean_speed_at_the_end']:5.1f} rad/s, current shakes by {m['current_ripple_a']:4.1f} A"
-            )
+            print(f"at the end {m['mean_speed_at_the_end']:5.1f} rad/s", end=", ")
+            low, high = m["lowest_current_at_the_end_a"], m["highest_current_at_the_end_a"]
+            deviation = m["standard_deviation_of_the_current_at_the_end_a"]
+            print(f"current from {low:5.1f} to {high:4.1f} A (standard deviation {deviation:4.1f} A)")
     print("position controller, move of 10 degrees")
     for f in ex.FACTORS["position"]:
         m = ex.wrong_gain("position", f)[1]

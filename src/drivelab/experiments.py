@@ -57,6 +57,7 @@ def start(c: Config, seconds: float = 3.0) -> tuple[Result, dict]:
     return r, {
         "peak_speed": float(r.w.max()),
         "lowest_speed": float(r.w.min()),
+        "lowest_speed_after_the_peak": float(r.w[r.w.argmax() :].min()),
         "overshoot_percent": float(r.w.max() - 100),
         "peak_current_a": float(r.i.max()),
         "lowest_current_a": float(r.i.min()),
@@ -103,6 +104,8 @@ def against_reports() -> dict:
         out["lab8"][name] = {
             "peak_speed_report": float(old["speed_rad_s"].max()),
             "peak_speed": float(r.w.max()),
+            "lowest_speed_report": float(old["speed_rad_s"].min()),
+            "lowest_speed": float(r.w.min()),
             "peak_current_report": float(old["current_a"].max()),
             "peak_current": float(r.i.max()),
             "lowest_current_report": float(old["current_a"].min()),
@@ -154,7 +157,10 @@ def integers() -> dict:
 
 
 def sensors() -> list[dict]:
-    """12 bit current measurement and encoders with several resolutions."""
+    """12 bit current measurement and encoders with several resolutions.
+
+    Ripple is the standard deviation, not the way from the lowest to the highest value. All of them belong to the last
+    0.3 s."""
     out = []
     for lines, w_filter in ((0, 0.0), (5000, 0.0), (1000, 0.0), (1000, 0.002)):
         c = cascade(encoder_lines=lines, adc_bits=12 if lines else 0, w_filter=w_filter)
@@ -165,6 +171,8 @@ def sensors() -> list[dict]:
                 "filter_ms": w_filter * 1e3,
                 "speed_ripple": float(r.w[-3000:].std()),
                 "current_ripple": float(r.i[-3000:].std()),
+                "lowest_current_a": float(r.i[-3000:].min()),
+                "highest_current_a": float(r.i[-3000:].max()),
                 "dip_rad_s": load_step(c)["dip_rad_s"],
                 "phase_margin_deg": margins(c, "speed")["phase_margin_deg"],
             }
@@ -224,7 +232,8 @@ def scaled(c: Config, names: tuple[str, ...], factor: float) -> Config:
 
 
 def wrong_gain(what: str, factor: float) -> tuple[Result, dict]:
-    """One gain too small or too large. Speed: 15 N m at 0.4 s. Position: a move of 10 degrees."""
+    """One gain too small or too large. Speed: 15 N m at 0.4 s, "the end" is the time from 0.8 to 1 s. Position: a move
+    of 10 degrees."""
     if what == "position":
         goal = np.radians(10)
         r = run(scaled(positioning(), GAINS[what], factor), 1.0, goal)
@@ -239,8 +248,26 @@ def wrong_gain(what: str, factor: float) -> tuple[Result, dict]:
         "peak_speed": float(r.w.max()),
         "lowest_speed_with_load": float(r.w[late].min()),
         "mean_speed_at_the_end": float(r.w[end].mean()),
-        "current_ripple_a": float(r.i[end].std()),
+        "lowest_current_at_the_end_a": float(r.i[end].min()),
+        "highest_current_at_the_end_a": float(r.i[end].max()),
+        "standard_deviation_of_the_current_at_the_end_a": float(r.i[end].std()),
         "phase_margin_deg": margins(c, "speed")["phase_margin_deg"],
+    }
+
+
+def first_position_loop() -> dict:
+    """The first position loop had twice the gain. A move of 0.72 degrees, the smallest one in the tests: the current
+    goes from its highest value to its lowest too slowly to brake in time."""
+    c, goal = scaled(positioning(), GAINS["position"], 2.0), 2 * np.pi * 0.002
+    r = run(c, 0.5, goal)
+    low = int(r.i.argmin())
+    high = int(r.i[:low].argmax())
+    return {
+        "turns": 0.002,
+        "overshoot_percent": float(100 * (r.th.max() / goal - 1)),
+        "highest_current_a": float(r.i[high]),
+        "lowest_current_a": float(r.i[low]),
+        "from_highest_to_lowest_s": float(r.t[low] - r.t[high]),
     }
 
 
@@ -283,12 +310,12 @@ def capacitor() -> dict:
 
 
 def speed() -> dict:
-    """Ten seconds of the drive with a step of 1 microsecond."""
+    """Ten seconds of the drive with a step of 1 microsecond. Processor time, so that other programs do not count."""
     c, best = cascade(), np.inf
     for _ in range(3):
-        t = time.perf_counter()
+        t = time.process_time()
         r = run(c, 10.0, 100.0, LOAD)
-        best = min(best, time.perf_counter() - t)
+        best = min(best, time.process_time() - t)
     return {"steps": r.steps, "seconds": float(best)}
 
 
@@ -308,6 +335,7 @@ def everything() -> dict:
         "integers": integers(),
         "sensors": sensors(),
         "position": [position(n) for n in (0.002, 0.05, 1.0, 10.0)],
+        "first_position_loop": first_position_loop(),
         "braking": {"two_transistors": braking(2)[1], "three_transistors": braking(3)[1], "cascade_stop": stop()},
         "wrong_gains": {what: [wrong_gain(what, f)[1] for f in FACTORS[what]] for what in FACTORS},
         "shaking_limit": shaking_limit(),

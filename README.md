@@ -23,7 +23,7 @@ On the left is the controller from the report. The lines are the new simulation,
 | cascade, the same start | 100.5 rad/s | 30.0 A | 0.58 s |
 | cascade, field winding switched on first | 100.1 rad/s | 30.0 A | 0.13 s |
 
-`drivelab start` prints this table. All numbers of this page are in [results.json](results.json), written by `drivelab results`.
+`drivelab start` prints this table. The results of the simulation are in [results.json](results.json), written by `drivelab results`.
 
 The old controller set the duty of the bridge directly and did not know that a duty cannot be larger than 1. During the whole start its integral kept growing. The motor passed 100 rad/s at full voltage and gained another 119 rad/s before the integral was used up. Then it coasted down to 34 rad/s, because with two transistors nothing brakes it.
 
@@ -67,7 +67,7 @@ The gains come from formulas: the modulus optimum for the current, the symmetric
 
 ![Three motors side by side: gains of the speed controller too small, from the formula, too large](docs/assets/gain_speed.webp)
 
-All three motors start to 100 rad/s and get a load of 15 N m after 0.4 s. With gains 20 times too small the speed swings for a long time and falls to 94 rad/s under the load. With the formula it falls to 98 and comes back. With gains 5 times too large the current shakes by 7 A.
+All three motors start to 100 rad/s and get a load of 15 N m after 0.4 s. With gains 20 times too small the speed swings for a long time and falls to 94 rad/s under the load. With the formula it falls to 98 and comes back. With gains 5 times too large the current swings between 2 and 30 A under the load (standard deviation 7.2 A).
 
 The gain margin says that the loop starts to shake when its gains are 2.73 times larger. In the simulation with real switching it happens at 2.47. `drivelab gains` prints these numbers. The films for the integral and for the position controller are in [docs/details.md](docs/details.md#three-wrong-gains).
 
@@ -91,7 +91,7 @@ In that report I modelled one motor twice, with integrators and with transfer fu
 | laboratory 8, 2024 | integral without a limit, 119 % overshoot, 83 A | limits and a stopped integral in every controller |
 | laboratory 8, 2024 | report says 100 RPM, the signal was in rad/s, so the motor ran at 955 RPM | units in the names of all columns |
 | laboratory 1, 2024 | capacitor current 14 times too small and with the wrong sign of the phase | `circuits.py` with complex impedance |
-| this repository | the first position loop, tuned on ten turns, passed the target by 31 % on a move of 0.7 degree, because the current needs 7 ms to change its sign | half the gain, tests with seven distances from 0.7 degree to 25 turns |
+| this repository | the first position loop, tuned on ten turns, passed the target by 31 % on a move of 0.7 degree, because the current needs 7 ms to go from 22 A to -26 A | half the gain, tests with seven distances from 0.7 degree to 25 turns |
 | this repository | `margins` always took the gains from the formula, also for a drive with other gains | it takes the gains of the drive, `tests/test_wrong_gains.py` |
 | this repository | the first reading of the old pictures missed the current of 0 A, the line is darker there | lower threshold, brightness as weight in `tools/read_scope.py` |
 
@@ -132,7 +132,7 @@ src/drivelab motor, drive (binding), tune, experiments, ode, circuits, command l
 firmware/    measurement of the controllers on an ATmega328P
 coursework/  MATLAB code from the reports, unchanged
 data/        curves read from the old scope pictures (docs/simulink)
-tests/       56 tests: energy balance, algebra, margins, limits, integers, braking, old reports
+tests/       60 tests: energy balance, algebra, bridge, margins, limits, integers, braking, old reports
 tools/       reading of the pictures, clock cycles, films (films.py) and charts (make_assets.py)
 docs/        details of the tuning, pictures, films
 ```
@@ -142,7 +142,7 @@ docs/        details of the tuning, pictures, films
 - Simulation only. No real motor was connected.
 - The motor is a preset from the Simulink library: constant parameters, no saturation of the iron, no heating.
 - The supply is ideal and takes the braking energy back. A real one needs a braking resistor or a battery.
-- With an encoder of 1000 lines and no filter the current ripples by 3.5 A, with a filter of 2 ms by 0.7 A, but then a load step costs 2.8 rad/s instead of 1.3. The tables above use ideal sensors.
+- With an encoder of 1000 lines and no filter the current swings between -5 and 20 A (standard deviation 3.5 A). With a filter of 2 ms it stays between 6 and 9 A (standard deviation 0.7 A), but then a load step costs 2.8 rad/s instead of 1.3. The tables above use ideal sensors.
 
 ## About
 

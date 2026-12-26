@@ -6,7 +6,8 @@
 - `drivelab brake` and `drivelab gains`, both in `results.json`.
 - `margins` takes the gains of the drive. Before, it always took the gains from the formula.
 - `docs/details.md` with the derivation of the gains and a diagram that explains the phase margin. The first page is shorter.
-- 56 tests.
+- `results.json` also has the lowest and the highest current, not only the standard deviation, and the first position loop. The calculation time is processor time.
+- 60 tests. New ones check the sign of both diodes of the bridge.
 
 ## 1.0.0, 2026-12-26
 

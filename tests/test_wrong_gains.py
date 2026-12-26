@@ -45,7 +45,8 @@ def test_one_wrong_gain():
     speed, integral, position = (
         [ex.wrong_gain(w, f)[1] for f in ex.FACTORS[w]] for w in ("speed", "integral", "position")
     )
-    assert [m["current_ripple_a"] > 1 for m in speed] == [False, False, True]
+    swing = [m["highest_current_at_the_end_a"] - m["lowest_current_at_the_end_a"] for m in speed]
+    assert max(swing[:2]) < 1 and swing[2] > 20
     assert speed[0]["lowest_speed_with_load"] < speed[1]["lowest_speed_with_load"] - 3
     # without the integral an error stays that is as large as torque / (k kp)
     c = ex.cascade()

@@ -22,6 +22,7 @@
     "report_two_transistors": {
       "peak_speed": 218.792,
       "lowest_speed": -3.67948,
+      "lowest_speed_after_the_peak": 34.0221,
       "overshoot_percent": 118.792,
       "peak_current_a": 82.7161,
       "lowest_current_a": 0.0,
@@ -30,6 +31,7 @@
     "report_three_transistors": {
       "peak_speed": 218.762,
       "lowest_speed": -3.67948,
+      "lowest_speed_after_the_peak": 99.9142,
       "overshoot_percent": 118.762,
       "peak_current_a": 82.7161,
       "lowest_current_a": -30.8556,
@@ -38,6 +40,7 @@
     "cascade_same_start": {
       "peak_speed": 100.459,
       "lowest_speed": -10.6844,
+      "lowest_speed_after_the_peak": 99.8695,
       "overshoot_percent": 0.459142,
       "peak_current_a": 30.0167,
       "lowest_current_a": -2.42309e-07,
@@ -46,6 +49,7 @@
     "cascade_field_first": {
       "peak_speed": 100.121,
       "lowest_speed": -0.0929992,
+      "lowest_speed_after_the_peak": 99.975,
       "overshoot_percent": 0.120693,
       "peak_current_a": 29.9502,
       "lowest_current_a": 0.0,
@@ -86,6 +90,8 @@
       "filter_ms": 0.0,
       "speed_ripple": 5.98284e-05,
       "current_ripple": 0.00797978,
+      "lowest_current_a": 7.47573,
+      "highest_current_a": 7.51004,
       "dip_rad_s": 1.16874,
       "phase_margin_deg": 34.0439
     },
@@ -94,6 +100,8 @@
       "filter_ms": 0.0,
       "speed_ripple": 0.0317693,
       "current_ripple": 1.34639,
+      "lowest_current_a": 5.05072,
+      "highest_current_a": 9.05348,
       "dip_rad_s": 1.36063,
       "phase_margin_deg": 46.1746
     },
@@ -102,6 +110,8 @@
       "filter_ms": 0.0,
       "speed_ripple": 0.372577,
       "current_ripple": 3.49707,
+      "lowest_current_a": -5.20583,
+      "highest_current_a": 19.9951,
       "dip_rad_s": 1.30123,
       "phase_margin_deg": 46.1746
     },
@@ -110,6 +120,8 @@
       "filter_ms": 2.0,
       "speed_ripple": 0.0222444,
       "current_ripple": 0.694859,
+      "lowest_current_a": 6.14193,
+      "highest_current_a": 8.93187,
       "dip_rad_s": 2.80639,
       "phase_margin_deg": 39.6349
     }
@@ -144,6 +156,13 @@
       "limit_s": 0.489122
     }
   ],
+  "first_position_loop": {
+    "turns": 0.002,
+    "overshoot_percent": 30.9747,
+    "highest_current_a": 21.5772,
+    "lowest_current_a": -26.1378,
+    "from_highest_to_lowest_s": 0.0072
+  },
   "braking": {
     "two_transistors": {
       "from_rad_s": 202.326,
@@ -173,7 +192,9 @@
         "peak_speed": 108.559,
         "lowest_speed_with_load": 93.8073,
         "mean_speed_at_the_end": 99.9987,
-        "current_ripple_a": 0.0943046,
+        "lowest_current_at_the_end_a": 20.1988,
+        "highest_current_at_the_end_a": 20.6359,
+        "standard_deviation_of_the_current_at_the_end_a": 0.0943046,
         "phase_margin_deg": 13.3963
       },
       {
@@ -181,7 +202,9 @@
         "peak_speed": 100.432,
         "lowest_speed_with_load": 97.8721,
         "mean_speed_at_the_end": 100.0,
-        "current_ripple_a": 0.00777514,
+        "lowest_current_at_the_end_a": 20.368,
+        "highest_current_at_the_end_a": 20.4012,
+        "standard_deviation_of_the_current_at_the_end_a": 0.00777514,
         "phase_margin_deg": 34.0439
       },
       {
@@ -189,7 +212,9 @@
         "peak_speed": 101.658,
         "lowest_speed_with_load": 97.2072,
         "mean_speed_at_the_end": 99.5029,
-        "current_ripple_a": 7.1815,
+        "lowest_current_at_the_end_a": 2.40766,
+        "highest_current_at_the_end_a": 29.7617,
+        "standard_deviation_of_the_current_at_the_end_a": 7.1815,
         "phase_margin_deg": -59.2545
       }
     ],
@@ -199,7 +224,9 @@
         "peak_speed": 100.425,
         "lowest_speed_with_load": 97.8125,
         "mean_speed_at_the_end": 98.8581,
-        "current_ripple_a": 0.00832291,
+        "lowest_current_at_the_end_a": 20.3626,
+        "highest_current_at_the_end_a": 20.398,
+        "standard_deviation_of_the_current_at_the_end_a": 0.00832291,
         "phase_margin_deg": 61.344
       },
       {
@@ -207,7 +234,9 @@
         "peak_speed": 100.432,
         "lowest_speed_with_load": 97.8721,
         "mean_speed_at_the_end": 100.0,
-        "current_ripple_a": 0.00777514,
+        "lowest_current_at_the_end_a": 20.368,
+        "highest_current_at_the_end_a": 20.4012,
+        "standard_deviation_of_the_current_at_the_end_a": 0.00777514,
         "phase_margin_deg": 34.0439
       },
       {
@@ -215,7 +244,9 @@
         "peak_speed": 103.661,
         "lowest_speed_with_load": 91.7159,
         "mean_speed_at_the_end": 97.3532,
-        "current_ripple_a": 13.3284,
+        "lowest_current_at_the_end_a": -19.497,
+        "highest_current_at_the_end_a": 30.0538,
+        "standard_deviation_of_the_current_at_the_end_a": 13.3284,
         "phase_margin_deg": -42.3347
       }
     ],
@@ -260,6 +291,8 @@
       "two_transistors": {
         "peak_speed_report": 218.1,
         "peak_speed": 218.792,
+        "lowest_speed_report": -4.29,
+        "lowest_speed": -3.67948,
         "peak_current_report": 82.65,
         "peak_current": 82.7161,
         "lowest_current_report": 0.0,
@@ -269,6 +302,8 @@
       "three_transistors": {
         "peak_speed_report": 213.74,
         "peak_speed": 218.762,
+        "lowest_speed_report": -3.31,
+        "lowest_speed": -3.67948,
         "peak_current_report": 82.76,
         "peak_current": 82.7161,
         "lowest_current_report": -31.3,
@@ -298,6 +333,6 @@
   },
   "speed": {
     "steps": 10000000,
-    "seconds": 0.532458
+    "seconds": 0.269405
   }
 }
